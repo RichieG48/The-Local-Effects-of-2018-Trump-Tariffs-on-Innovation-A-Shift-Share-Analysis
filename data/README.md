@@ -21,7 +21,7 @@ files are still missing.
 | `m_flow_hs10_fm_new.dta` | Monthly U.S. HS10 import flows (value, quantity) mapped to NAICS (~2.1 GB) | Fajgelbaum et al. (2020) replication package | Manual |
 | `contributions.dta` | 2016 PAC contributions by NAICS (supplementary test only) | Fajgelbaum et al. (2020) replication package ⚠ *to confirm* | Manual |
 | `markups.dta` | Markups by 2-digit NAICS sector | Believed to come from the Fajgelbaum et al. (2020) replication package ⚠ *to confirm* | Manual |
-| `patents/<year>.csv.zip` | One file per application year 2014–2024; patent-inventor rows with `patent_number`, `application_year`, `country`, `state`, `county` | USPTO patent data by inventor location ⚠ *exact dataset/URL to confirm* | Manual |
+| `patents/<year>.csv.zip` | One file per **grant** year 2014–2024, with `patent_number`, `application_year` and the **assignee's** `country`, `state`, `county` | USPTO, PatentsView annualized data (PVANNUAL), [data.uspto.gov](https://data.uspto.gov/bulkdata/datasets/pvannual) | Manual |
 
 `data/raw/cbp16co.zip` (raw Census CBP 2016) is **not needed**. It was only used by an
 earlier 4-digit version of the analysis.

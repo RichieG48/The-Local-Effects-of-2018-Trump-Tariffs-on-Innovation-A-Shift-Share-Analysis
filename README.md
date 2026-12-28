@@ -5,11 +5,15 @@ Economics (2026). Supervisor: Xavier Jaravel.
 
 📄 [Read the dissertation (PDF)](paper/Thesis.pdf)
 
+> **Revised version, December 2026.** This version corrects the main estimates and several descriptions of
+> the data in the dissertation submitted in May 2026. The conclusion is the same. The revision note at the
+> start of the PDF lists the corrections. The submitted version is at commit `55fd57d`.
+
 ## Summary
 
 Did the 2018 U.S. tariffs, and the retaliation they triggered, change how much U.S.
-regions innovate? This project regresses county-level changes in patenting (per 100,000
-residents) on exposure to the 2018 statutory tariff shocks of
+regions innovate? This project regresses county-level changes in patenting (patents of
+companies based in the county, per 100,000 residents) on exposure to the 2018 statutory tariff shocks of
 [Fajgelbaum et al. (2020)](https://doi.org/10.1093/qje/qjz036), using the shock-level
 shift-share framework of [Borusyak, Hull and Jaravel (2022)](https://doi.org/10.1093/restud/rdab030):
 
@@ -17,24 +21,29 @@ shift-share framework of [Borusyak, Hull and Jaravel (2022)](https://doi.org/10.
   with suppressed cells imputed by Eckert et al. (2020).
 - **Shocks:** U.S. protective tariffs (`T0`) and foreign retaliatory tariffs (`R0`) for
   333 tradable NAICS-6 industries.
-- **Inference:** the equivalent shock-level WLS regression (via `ssaggregate`), with
-  county controls residualised out, industry controls (markups, NBER-CES), NAICS-3
-  clustered standard errors and null-imposed confidence intervals.
+- **Outcomes:** two windows, 2021–2023 vs 2017 and 2018–2020 vs 2014–2017. The second is much less
+  affected by applications that had not been granted when the data was extracted.
+- **Inference:** the industry-level equivalent of the county regression. The outcome and the exposure are
+  aggregated with `ssaggregate`, and the exposure is instrumented by the tariff shock. Standard errors are
+  clustered by NAICS-3 industry, with null-imposed confidence intervals.
 
 ### Headline results
 
-| | Estimate | Std. error | 95% CI | N |
-|---|---:|---:|---|---:|
-| U.S. protective tariff shock | 3.13 | 42.23 | [−79.65, 85.90] | 333 |
-| Foreign retaliatory tariff shock | 37.94 | 33.64 | [−27.99, 103.87] | 333 |
+Effect of one standard deviation of county exposure on annual patents per 100,000 residents (2017 average: 54):
 
-Shock-level WLS with markups and NBER-CES controls, NAICS-3 clustered standard errors.
+| | Estimate | Std. error | Null-imposed 95% CI |
+|---|---:|---:|---:|
+| U.S. tariffs, 2021–2023 | 0.44 | 3.71 | [−10.44, 19.31] |
+| U.S. tariffs, 2018–2020 | 0.69 | 0.90 | [−2.05, 5.06] |
+| Foreign retaliation, 2021–2023 | 0.16 | 2.33 | [−16.94, 9.26] |
+| Foreign retaliation, 2018–2020 | 0.50 | 0.71 | [−1.69, 7.17] |
 
-Neither shock has a statistically detectable short-run effect on local patenting. The
-confidence intervals are wide, so this is a failure to detect an effect rather than
-evidence of no effect. Pre-trend tests on patenting and on 2013–2017 trade flows support
-the design. The statutory tariffs are a weak predictor of aggregate NAICS-6 imports
-(trade diversion), which motivates the reduced-form approach.
+2,290 counties, 333 industries, 21 NAICS-3 clusters. All regressions include county and industry controls.
+
+Neither shock has a statistically detectable short-run effect on local patenting. This is a failure to
+detect an effect, not evidence of no effect. U.S. tariffs do not predict 2014–2017 patenting or 2013–2017
+import trends. Retaliation is weakly correlated with slower patenting before 2018 (p = 0.07). The signs of
+the estimates change when one county with mislocated patents is dropped, but none becomes significant.
 
 ## Replicating the results
 
@@ -50,6 +59,7 @@ make install          # pinned dependencies + this package
 make data             # download public inputs; see data/README.md for the manual ones
 make all              # raw data -> outputs/tables/*.tex and outputs/figures/*
 make test             # quick unit tests (no data needed)
+make paper            # compile paper/Thesis.pdf (needs a LaTeX distribution)
 ```
 
 `make all` runs `run_all.py`, which executes five stages. Use `python run_all.py --from 3`
@@ -77,12 +87,12 @@ For a guided tour of the method and results, open
 | Tariff exposure maps | `outputs/figures/map_protective.pdf`, `map_retaliatory.pdf` | `figures.tariff_maps` |
 | Political targeting | `outputs/figures/political_targeting.pdf` | `figures.political_targeting` |
 | First stage | `outputs/tables/first_stage_regression.tex` | `regressions.first_stage` |
-| Main result | `outputs/tables/regression.tex` | `regressions.main_regression` |
-| Retaliation | `outputs/tables/retaliation_shock_regression.tex` | `regressions.retaliation_regression` |
-| Patenting pre-trend | `outputs/tables/pre_trend_regression.tex` | `regressions.innovation_pretrend` |
+| Main result | `outputs/tables/regression.tex` | `shiftshare.reduced_form` |
+| Retaliation | `outputs/tables/retaliation_shock_regression.tex` | `shiftshare.reduced_form` |
+| Patenting pre-trend | `outputs/tables/pre_trend_regression.tex` | `shiftshare.reduced_form` |
 | Trade pre-trends | `outputs/tables/pre_trend_trade_regression.tex` | `regressions.trade_pretrends` |
 | Balance tests | `outputs/tables/balance_tests.tex` | `regressions.balance_tests` |
-| Null-imposed CIs | `outputs/tables/null_imposed_CI.tex` | `shiftshare.null_imposed_ci` |
+| Null-imposed CIs | `outputs/tables/null_imposed_CI.tex` | `shiftshare.reduced_form` |
 
 Tables prefixed `supp_` and the binscatter, first-stage added-variable plot and
 patenting charts are supplementary; they are not in the thesis.
@@ -91,20 +101,15 @@ specifications, the checks against the thesis numbers and known caveats.
 
 ## Known issues
 
-A review during the refactor found several open questions about the analysis. They are
-documented in [`docs/replication_notes.md`](docs/replication_notes.md#caveats-and-differences-between-the-text-and-the-code)
-and have not been addressed yet, so the code still reproduces the thesis exactly:
+Documented in [`docs/replication_notes.md`](docs/replication_notes.md#open-caveats):
 
-- **Null-imposed confidence intervals.** The implemented grid procedure is equivalent to
-  the Wald test, so the reported "null-imposed" intervals are the asymptotic intervals
-  up to grid discretisation (caveat 1).
-- **Grant-lag truncation.** The patent data are granted patents by application year, and
-  2021–2023, which make up the post-shock window, are heavily truncated (caveat 8).
-- Smaller mismatches between the text and the code: first-stage wording, unweighted
-  summary statistics and LOWESS fit, outcome-window description, trade pre-trend sample
-  (caveats 2–6).
-- The exact sources of `markups.dta`, `contributions.dta` and the patent files still need
-  to be confirmed (see [`data/README.md`](data/README.md)).
+- **Patents are located at the assignee's address**, not where the inventors live, so large companies'
+  patents are counted at their headquarters.
+- **Grant-lag truncation** still affects the 2021–2023 window.
+- **Cottonwood County, MN** is credited with about 1,000 patents a year that belong to companies around
+  Saint Paul.
+- Smaller mismatches between the text and the code: first-stage wording, unweighted LOWESS fit.
+- The exact sources of `markups.dta` and `contributions.dta` still need to be confirmed (see [`data/README.md`](data/README.md)).
 
 ## Repository layout
 
