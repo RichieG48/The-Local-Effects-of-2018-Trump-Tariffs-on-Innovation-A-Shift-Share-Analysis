@@ -1,35 +1,28 @@
 \begin{table}[!htbp] \centering
   \caption{Pre-Trend Falsification: 2014--2017 Patenting}
   \label{tab:innovation_pretrend}
-\begin{tabular}{@{\extracolsep{5pt}}lc}
-\\[-1.8ex]\hline
-\hline \\[-1.8ex]
-& \multicolumn{1}{c}{\textit{Dependent variable: Change in patents per 100k, 2014--2017}} \
-\cr \cline{2-2}
-\\[-1.8ex] & (1) \\
-\hline \\[-1.8ex]
- Capital / Value Added & 1.059$^{***}$ \\
-& (0.351) \\
- Constant & -5.331$^{}$ \\
-& (9.377) \\
- Equipment Share & -1.286$^{}$ \\
-& (2.391) \\
- Log Real Wage & 0.316$^{}$ \\
-& (0.803) \\
- Markups & -2.659$^{**}$ \\
-& (1.035) \\
- Production Worker Share & 9.025$^{***}$ \\
-& (3.261) \\
- U.S. Tariff Shock ($T_0$) & -4.867$^{}$ \\
-& (9.373) \\
-\hline \\[-1.8ex]
- Observations & 333 \\
- $R^2$ & 0.161 \\
- Adjusted $R^2$ & 0.145 \\
- Residual Std. Error & 3.469 (df=326) \\
- F Statistic & 4.042$^{***}$ (df=6; 326) \\
+\begin{tabular}{lcc}
+\hline \hline
+ & U.S. tariffs & Retaliation \\
+ & (1) & (2) \\
 \hline
-\hline \\[-1.8ex]
-\textit{Note:} & \multicolumn{1}{r}{$^{*}$p$<$0.1; $^{**}$p$<$0.05; $^{***}$p$<$0.01} \\
+Exposure to the 2018 shock ($\beta$) & -30.69 & -334.96$^{*}$ \\
+ & (300.78) & (182.93) \\
+Effect of 1 SD of exposure & -0.06 & -0.52 \\
+ & (0.59) & (0.28) \\
+\hline
+Mean of dependent variable & 5.79 & 5.79 \\
+SD of exposure & 0.00197 & 0.00155 \\
+County controls & Yes & Yes \\
+Industry controls & Yes & Yes \\
+Counties & 2,290 & 2,290 \\
+Industries & 333 & 333 \\
+NAICS-3 clusters & 21 & 21 \\
+\hline \hline
 \end{tabular}
+
+\vspace{0.2cm}
+\begin{minipage}{0.95\textwidth}
+\footnotesize \textit{Notes:} Dependent variable: change in annual patents per 100,000 residents. Standard errors in parentheses, clustered by 3-digit NAICS industry, from the equivalent industry-level regression of Borusyak, Hull and Jaravel (2022). Counties are weighted by 2016 population. $^{*}$p$<$0.1; $^{**}$p$<$0.05; $^{***}$p$<$0.01.
+\end{minipage}
 \end{table}
