@@ -1,5 +1,6 @@
 """The five pipeline stages. Each reads from data/ and writes to data/processed/ or outputs/."""
 
+import numpy as np
 import pandas as pd
 
 from . import config, figures
@@ -45,31 +46,45 @@ def build_industry_panel() -> None:
     trade.import_change(flows).to_parquet(config.IMPORT_CHANGE, index=False)
 
 
+def _estimation_sample() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """County panel with one column per patent outcome window, and the 333-industry panel."""
+    counties = pd.read_parquet(config.COUNTY_PANEL)
+    windows = {
+        name: county.patent_change(counties, post, pre) for name, (post, pre) in config.OUTCOME_WINDOWS.items()
+    }
+    return counties.assign(**windows), pd.read_parquet(config.INDUSTRY_MAIN)
+
+
+def _report(name: str, r: dict) -> None:
+    sd = r["exposure_sd"]
+    print(f"{name}: beta={r['estimate']:.2f} (SE {r['std_error']:.2f}, p={r['p_value']:.3f}); 1 SD of exposure = "
+          f"{r['estimate'] * sd:.2f}, CI [{r['asymptotic_ci'][0] * sd:.2f}, {r['asymptotic_ci'][1] * sd:.2f}], "
+          f"null-imposed [{r['null_imposed_ci'][0] * sd:.2f}, {r['null_imposed_ci'][1] * sd:.2f}]")
+
+
 def main_results() -> None:
-    """Stage 3: main and retaliation regressions."""
+    """Stage 3: effects of U.S. tariffs and of retaliation on patenting."""
     tables.ensure_output_dirs()
-    df = pd.read_parquet(config.INDUSTRY_MAIN)
+    counties, industries = _estimation_sample()
 
-    for control, fit in reg.robustness_one_control(df).items():
-        print(f"  tariff + markups + {control:<15} beta={fit.params['tariff_shock']:8.3f}  "
-              f"p={fit.pvalues['tariff_shock']:.3f}")
-
-    main = reg.main_regression(df)
-    retaliation = reg.retaliation_regression(df)
-    print(f"Main: beta={main.params['tariff_shock']:.3f} (SE {main.bse['tariff_shock']:.3f}), N={int(main.nobs)}")
-    print(f"Retaliation: beta={retaliation.params['retaliation_shock']:.3f} "
-          f"(SE {retaliation.bse['retaliation_shock']:.3f})")
-
-    tables.write_regression_table(
-        [main], config.TABLES / "regression.tex",
-        "U.S. Protective Tariffs and Local Innovation", "tab:main_regression",
-        dependent_variable="Change in patents per 100k",
-    )
-    tables.write_regression_table(
-        [retaliation], config.TABLES / "retaliation_shock_regression.tex",
-        "Foreign Retaliatory Tariffs and Local Innovation", "tab:retaliation_regression",
-        dependent_variable="Change in patents per 100k",
-    )
+    for shock, exposure, title, label, file in [
+        ("tariff_shock", "Exposure to U.S. tariffs", "U.S. Protective Tariffs and Local Innovation",
+         "tab:main_regression", "regression.tex"),
+        ("retaliation_shock", "Exposure to retaliation", "Foreign Retaliatory Tariffs and Local Innovation",
+         "tab:retaliation_regression", "retaliation_shock_regression.tex"),
+    ]:
+        results = []
+        for window in ["late", "early"]:
+            r = shiftshare.reduced_form(counties, industries, window, shock)
+            direct = shiftshare.county_regression(counties, industries, window, shock).params["Z"]
+            if not np.isclose(r["estimate"], direct, rtol=1e-6):
+                raise AssertionError(f"Industry-level ({r['estimate']}) and county-level ({direct}) estimates differ")
+            _report(f"{shock}, {window}", r)
+            results.append(r)
+        tables.write_reduced_form_table(
+            results, config.TABLES / file, title, label, ["2021--23 vs 2017", "2018--20 vs 2014--17"], exposure,
+            [np.average(counties[w], weights=counties["pop16"]) for w in ["late", "early"]],
+        )
 
 
 def identification() -> None:
@@ -87,12 +102,15 @@ def identification() -> None:
         dependent_variable="$\\Delta \\ln$ imports, 2017--2019",
     )
 
-    pretrend = reg.innovation_pretrend(df)
-    print(f"Innovation pre-trend: beta={pretrend.params['tariff_shock']:.3f}")
-    tables.write_regression_table(
-        [pretrend], config.TABLES / "pre_trend_regression.tex",
+    counties, _ = _estimation_sample()
+    pretrends = [shiftshare.reduced_form(counties, df, "pretrend", g) for g in ["tariff_shock", "retaliation_shock"]]
+    for name, r in zip(["Pre-trend, U.S. tariff", "Pre-trend, retaliation"], pretrends):
+        _report(name, r)
+    tables.write_reduced_form_table(
+        pretrends, config.TABLES / "pre_trend_regression.tex",
         "Pre-Trend Falsification: 2014--2017 Patenting", "tab:innovation_pretrend",
-        dependent_variable="Change in patents per 100k, 2014--2017",
+        ["U.S. tariffs", "Retaliation"], "Exposure to the 2018 shock",
+        [np.average(counties["pretrend"], weights=counties["pop16"])] * 2,
     )
 
     trade_models = reg.trade_pretrends(pre_nber, pd.read_parquet(config.TRADE_TRENDS_13_17), "13_17")
@@ -113,23 +131,35 @@ def identification() -> None:
         column_labels=list(balance),
     )
 
-    cis = {
-        "U.S. tariff": shiftshare.null_imposed_ci(df, config.OUTCOME_POST, "tariff_shock", config.INDUSTRY_CONTROLS),
-        "Retaliation": shiftshare.null_imposed_ci(df, config.OUTCOME_POST, "retaliation_shock", config.INDUSTRY_CONTROLS),
-    }
-    for name, r in cis.items():
-        print(f"{name}: asymptotic CI [{r['asymptotic_ci'][0]:.2f}, {r['asymptotic_ci'][1]:.2f}], "
-              f"null-imposed [{r['null_imposed_ci'][0]:.2f}, {r['null_imposed_ci'][1]:.2f}]")
-    tables.write_ci_table(cis, config.TABLES / "null_imposed_CI.tex")
+    panels = {}
+    for panel, sample in [
+        ("Panel A: All counties", counties),
+        ("Panel B: Excluding Cottonwood County, MN", counties[counties["fips"] != config.OUTLIER_COUNTY]),
+    ]:
+        panels[panel] = {
+            f"{name}, {years}": shiftshare.reduced_form(sample, df, window, shock)
+            for name, shock in [("U.S. tariffs", "tariff_shock"), ("Retaliation", "retaliation_shock")]
+            for window, years in [("late", "2021--23"), ("early", "2018--20")]
+        }
+        for name, r in panels[panel].items():
+            _report(f"{panel}: {name}", r)
+    tables.write_ci_table(panels, config.TABLES / "null_imposed_CI.tex")
 
-    # Panel B is unweighted: the thesis run passed a weight column ('pop_2016') that does
-    # not exist in master_county, so the weights were silently ignored.
-    diag = shiftshare.shock_diagnostics(df, "tariff_shock")
-    print(f"Effective number of shocks (1/HHI): {diag['inverse_hhi']:.2f}")
+    inv_hhi = shiftshare.inverse_hhi(df)
+    print(f"Effective number of shocks (1/HHI): {inv_hhi:.2f}")
     panel_a = tables.summary_stats(df, ["tariff_shock", "retaliation_shock", *config.INDUSTRY_CONTROLS])
-    counties = county.load_master_county()
-    panel_b = tables.summary_stats(counties, ["mfg_share16", "gop_prez_share_2016", "college16"])
-    tables.write_descriptive_table(panel_a, panel_b, len(df), len(counties), diag["inverse_hhi"],
+    described = counties.assign(
+        patents_2017=counties["2017"] / counties["pop16"] * 100_000,
+        tariff_exposure=shiftshare.add_exposure_controls(counties, df, "tariff_shock", [])["Z"],
+        retaliation_exposure=shiftshare.add_exposure_controls(counties, df, "retaliation_shock", [])["Z"],
+    )
+    panel_b = tables.summary_stats(
+        described,
+        ["patents_2017", "late", "early", "tariff_exposure", "retaliation_exposure",
+         "mfg_share16", "gop_prez_share_2016", "college16"],
+        weight="pop16",
+    )
+    tables.write_descriptive_table(panel_a, panel_b, len(df), len(counties), inv_hhi,
                                    config.TABLES / "descriptive_statistics_table.tex")
 
     # Supplementary (not reported in the thesis)

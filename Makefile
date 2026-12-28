@@ -1,4 +1,4 @@
-.PHONY: install data build results figures all test clean
+.PHONY: install data build results figures all test paper clean
 
 PYTHON ?= python
 
@@ -23,6 +23,9 @@ all:
 
 test:
 	$(PYTHON) -m pytest
+
+paper:
+	cd paper && latexmk -pdf -interaction=nonstopmode -jobname=Thesis main.tex
 
 clean:
 	rm -rf data/processed/*.parquet

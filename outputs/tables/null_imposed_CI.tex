@@ -1,14 +1,27 @@
 \begin{table}[!htbp] \centering
   \caption{Asymptotic and Null-Imposed Confidence Intervals}
   \label{tab:robust_cis}
+\small
 \begin{tabular}{lcccc}
 \hline \hline
-Shock & Estimate & Std. Error & Asymptotic 95\% CI & Null-imposed 95\% CI \\
+ & 1 SD effect & Std. Error & Asymptotic 95\% CI & Null-imposed 95\% CI \\
 \hline
-U.S. tariff & 3.125 & (42.233) & [-79.65, 85.90] & [-79.31, 85.56] \\
-Retaliation & 37.937 & (33.638) & [-27.99, 103.87] & [-27.72, 103.60] \\
+\multicolumn{5}{l}{\textit{Panel A: All counties}} \\
+U.S. tariffs, 2021--23 & 0.44 & (3.71) & [-6.82, 7.71] & [-10.44, 19.31] \\
+U.S. tariffs, 2018--20 & 0.69 & (0.90) & [-1.07, 2.44] & [-2.05, 5.06] \\
+Retaliation, 2021--23 & 0.16 & (2.33) & [-4.40, 4.73] & [-16.94, 9.26] \\
+Retaliation, 2018--20 & 0.50 & (0.71) & [-0.90, 1.89] & [-1.69, 7.17] \\
 \hline
-\multicolumn{5}{l}{\footnotesize Effective number of shocks (1/HHI): 137.15. Controls: markups and NBER-CES controls. SEs clustered by NAICS-3.} \\
+\multicolumn{5}{l}{\textit{Panel B: Excluding Cottonwood County, MN}} \\
+U.S. tariffs, 2021--23 & -0.83 & (2.71) & [-6.14, 4.48] & [-12.13, 8.90] \\
+U.S. tariffs, 2018--20 & -0.04 & (0.85) & [-1.72, 1.63] & [-5.81, 1.85] \\
+Retaliation, 2021--23 & -1.10 & (2.06) & [-5.13, 2.93] & [-27.92, 3.43] \\
+Retaliation, 2018--20 & -0.23 & (0.36) & [-0.94, 0.48] & [-4.76, 0.61] \\
 \hline \hline
 \end{tabular}
+
+\vspace{0.2cm}
+\begin{minipage}{0.95\textwidth}
+\footnotesize \textit{Notes:} Effect of one standard deviation of county exposure on annual patents per 100,000 residents. All regressions include the county and industry controls. Both intervals use scores clustered by 3-digit NAICS industry (21 clusters).
+\end{minipage}
 \end{table}

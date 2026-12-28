@@ -60,6 +60,20 @@ COUNTY_CONTROLS = [
 NBER_CONTROLS = ["prode_share", "cap_vadd_ratio", "log_real_wage", "equip_share"]
 INDUSTRY_CONTROLS = ["markups"] + NBER_CONTROLS
 
+# Patent outcomes of the reduced form: (post years, pre years). Each outcome is the mean annual
+# patent count over the post years minus the mean over the pre years, per 100k residents (2016).
+# "late" is the window of the submitted dissertation. "early" ends in 2020, so it is much less
+# affected by applications that had not been granted yet when the data was extracted.
+OUTCOME_WINDOWS = {
+    "late": ([2021, 2022, 2023], [2017]),
+    "early": ([2018, 2019, 2020], [2014, 2015, 2016, 2017]),
+    "pretrend": ([2017], [2014]),
+}
+
+# 3M, Ecolab and other companies based around Saint Paul are geocoded to Windom, MN in the patent files, which
+# gives this county of 11,557 people about 1,000 patents a year. Excluded in a robustness check.
+OUTLIER_COUNTY = "27033"
+
 OUTCOME_POST = "delta_post_shock_per_100k"
 OUTCOME_PRE = "delta_pre_trend_per_100k"
 WEIGHT = "s_n"

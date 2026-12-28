@@ -1,4 +1,4 @@
-"""Stage 3: main and retaliation regressions."""
+"""Stage 3: effects of U.S. tariffs and of retaliation on patenting."""
 
 from tariff_innovation.pipeline import main_results
 

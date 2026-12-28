@@ -1,4 +1,6 @@
-"""Shock-level WLS regressions reported in the thesis.
+"""Industry-level WLS regressions: balance tests, trade pre-trends and first stage.
+
+The effects on patenting are estimated in ``shiftshare.reduced_form``.
 
 Every regression is weighted by the industry importance weights ``s_n``. Standard
 errors are clustered at the 3-digit NAICS level unless stated otherwise.
@@ -27,29 +29,6 @@ def wls(df: pd.DataFrame, y: str, x: list[str], se: str = "cluster"):
     if se == "cluster":
         return model.fit(cov_type="cluster", cov_kwds={"groups": df[config.CLUSTER]})
     return model.fit(cov_type=se)
-
-
-def main_regression(df: pd.DataFrame):
-    """Patent change on the U.S. tariff shock with markups and NBER-CES controls."""
-    return wls(df, config.OUTCOME_POST, ["tariff_shock", *config.INDUSTRY_CONTROLS])
-
-
-def retaliation_regression(df: pd.DataFrame):
-    """Patent change on the foreign retaliation shock with the same controls."""
-    return wls(df, config.OUTCOME_POST, ["retaliation_shock", *config.INDUSTRY_CONTROLS])
-
-
-def innovation_pretrend(df: pd.DataFrame):
-    """Pre-period (2014-2017) patent change on the 2018 tariff shock.
-
-    Uses HC1 standard errors, as in the thesis table.
-    """
-    return wls(df, config.OUTCOME_PRE, ["tariff_shock", *config.INDUSTRY_CONTROLS], se="HC1")
-
-
-def robustness_one_control(df: pd.DataFrame) -> dict:
-    """Tariff + markups + one NBER-CES control at a time."""
-    return {c: wls(df, config.OUTCOME_POST, ["tariff_shock", "markups", c]) for c in config.NBER_CONTROLS}
 
 
 def balance_tests(df: pd.DataFrame) -> dict:

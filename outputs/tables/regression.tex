@@ -1,35 +1,28 @@
 \begin{table}[!htbp] \centering
   \caption{U.S. Protective Tariffs and Local Innovation}
   \label{tab:main_regression}
-\begin{tabular}{@{\extracolsep{5pt}}lc}
-\\[-1.8ex]\hline
-\hline \\[-1.8ex]
-& \multicolumn{1}{c}{\textit{Dependent variable: Change in patents per 100k}} \
-\cr \cline{2-2}
-\\[-1.8ex] & (1) \\
-\hline \\[-1.8ex]
- Capital / Value Added & -5.075$^{***}$ \\
-& (1.517) \\
- Constant & -22.762$^{}$ \\
-& (31.388) \\
- Equipment Share & -19.362$^{**}$ \\
-& (9.127) \\
- Log Real Wage & 0.747$^{}$ \\
-& (2.403) \\
- Markups & 7.491$^{*}$ \\
-& (4.358) \\
- Production Worker Share & 28.203$^{***}$ \\
-& (8.026) \\
- U.S. Tariff Shock ($T_0$) & 3.125$^{}$ \\
-& (42.233) \\
-\hline \\[-1.8ex]
- Observations & 333 \\
- $R^2$ & 0.102 \\
- Adjusted $R^2$ & 0.086 \\
- Residual Std. Error & 15.339 (df=326) \\
- F Statistic & 5.977$^{***}$ (df=6; 326) \\
+\begin{tabular}{lcc}
+\hline \hline
+ & 2021--23 vs 2017 & 2018--20 vs 2014--17 \\
+ & (1) & (2) \\
 \hline
-\hline \\[-1.8ex]
-\textit{Note:} & \multicolumn{1}{r}{$^{*}$p$<$0.1; $^{**}$p$<$0.05; $^{***}$p$<$0.01} \\
+Exposure to U.S. tariffs ($\beta$) & 225.57 & 349.53 \\
+ & (1882.63) & (454.77) \\
+Effect of 1 SD of exposure & 0.44 & 0.69 \\
+ & (3.71) & (0.90) \\
+\hline
+Mean of dependent variable & -27.42 & 1.49 \\
+SD of exposure & 0.00197 & 0.00197 \\
+County controls & Yes & Yes \\
+Industry controls & Yes & Yes \\
+Counties & 2,290 & 2,290 \\
+Industries & 333 & 333 \\
+NAICS-3 clusters & 21 & 21 \\
+\hline \hline
 \end{tabular}
+
+\vspace{0.2cm}
+\begin{minipage}{0.95\textwidth}
+\footnotesize \textit{Notes:} Dependent variable: change in annual patents per 100,000 residents. Standard errors in parentheses, clustered by 3-digit NAICS industry, from the equivalent industry-level regression of Borusyak, Hull and Jaravel (2022). Counties are weighted by 2016 population. $^{*}$p$<$0.1; $^{**}$p$<$0.05; $^{***}$p$<$0.01.
+\end{minipage}
 \end{table}
