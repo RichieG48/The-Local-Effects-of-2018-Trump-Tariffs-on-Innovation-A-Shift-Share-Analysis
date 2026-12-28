@@ -1,6 +1,7 @@
 import pandas as pd
 import pytest
 
+from tariff_innovation.build.county import patent_change
 from tariff_innovation.build.patents import build_patent_panel, clean_county_names
 from tariff_innovation.build.shares import build_share_matrix, share_coverage
 from tariff_innovation.build.trade import import_change
@@ -51,6 +52,11 @@ def test_patent_panel_deltas():
     row = panel.iloc[0]
     assert row["delta_pre_trend"] == 5 - 2
     assert row["delta_post_shock"] == pytest.approx((6 + 8 + 10) / 3 - 5)
+
+
+def test_patent_change_uses_yearly_means_per_100k():
+    panel = pd.DataFrame({"2014": [2], "2015": [4], "2018": [10], "2019": [20], "pop16": [50_000]})
+    assert patent_change(panel, [2018, 2019], [2014, 2015]).tolist() == [(15 - 3) * 2]
 
 
 def test_import_change_drops_zero_trade():
